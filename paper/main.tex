@@ -95,6 +95,30 @@ Second, adding a quadratic observable provides little benefit over the affine ba
 
 Third, one-step improvements do not guarantee better extrapolation or long-horizon behaviour. On the tanh system, degree three has lower in-distribution error but higher OOD RMSE than the affine baseline. On the piecewise regime-shift system, degree three has lower one-step RMSE but higher twenty-step rollout RMSE than persistence and the affine baseline. These are important negative results: model mismatch and compounding lifted-space error remain consequential.
 
+\section{Supplementary 30-seed state-range experiment}
+A separate experiment was added after the v0.1 five-system pilot. It uses three additional scalar maps (linear, quadratic, cubic), 30 fixed training seeds, 120 training transitions per seed, 300 in-domain test transitions, and 300 out-of-range test transitions. Training targets receive Gaussian noise with standard deviation 0.01; test targets are the deterministic map values. The training state range is $[-1,1]$ and the OOD range is $[-1.5,-1]\cup[1,1.5]$. Persistence, affine degree-one EDMD, and degree-three EDMD are compared. This is a distinct protocol and is not pooled with the ten-seed v0.1 tables.
+
+\begin{table}[ht]
+\centering
+\scriptsize
+\begin{tabular}{llrrr}
+\toprule
+Map & Split & Affine EDMD & Persistence & Polynomial EDMD $d=3$ \\
+\midrule
+Linear & In-domain & $0.00123\pm0.00071$ & $0.08672\pm0.00230$ & $0.00182\pm0.00080$ \\
+Linear & OOD & $0.00211\pm0.00138$ & $0.18843\pm0.00122$ & $0.00855\pm0.00526$ \\
+Quadratic & In-domain & $0.07619\pm0.00300$ & $0.22838\pm0.01077$ & $0.00160\pm0.00062$ \\
+Quadratic & OOD & $0.32825\pm0.00898$ & $0.59868\pm0.01750$ & $0.00796\pm0.00510$ \\
+Cubic & In-domain & $0.03045\pm0.00084$ & $0.24543\pm0.00692$ & $0.00178\pm0.00069$ \\
+Cubic & OOD & $0.28201\pm0.00992$ & $0.80114\pm0.01215$ & $0.00828\pm0.00603$ \\
+\bottomrule
+\end{tabular}
+\caption{Supplementary synthetic one-step RMSE, mean $\pm$ sample standard deviation across 30 training seeds. The three-map experiment is separate from the five-map v0.1 pilot.}
+\label{tab:supplementary}
+\end{table}
+
+In this supplementary map family, degree-three EDMD has lower mean RMSE than the affine and persistence baselines on the quadratic and cubic maps, while the affine model is slightly better than degree three on the linear map. OOD errors increase for all methods, though the polynomial model remains best on these particular maps. This is a bounded result for the declared maps and ranges, not evidence of universal OOD robustness. The experiment is one-step prediction only and does not evaluate rollout or control. The run and archived per-seed output are available from the companion repository's [CI run](https://github.com/Hafiz-IIT/koopman-control-lab/actions/runs/51772152686).
+
 \section{Limitations and next experiments}
 The study is limited to five deterministic scalar maps, ten seeds, a fixed ridge coefficient, and independent state-transition samples. It does not include observation noise, transition noise, parameter uncertainty, ridge/sample-size sensitivity, higher-dimensional systems, or chronological trajectory data. The multi-step model is iterated in lifted space without projection back onto the nonlinear lifting manifold. The solver uses normal equations and should be compared with a numerically stable QR/SVD implementation.
 
