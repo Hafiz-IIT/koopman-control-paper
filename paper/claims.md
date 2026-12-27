@@ -11,3 +11,5 @@
 | A separate 30-seed state-range experiment compares affine and degree-3 EDMD on linear, quadratic and cubic scalar maps | Reproduced synthetic result | One-step prediction only; no real-world OOD claim |
 | The method is validated on physical or high-dimensional agent systems | Not established | Scalar synthetic data only |
 | Peer-reviewed publication or arXiv submission | No | Manuscript remains in preparation |
+| Affine EDMD outperforms degree-three EDMD at horizons 5–20 on the declared disjoint-support regime-shift experiment | Reproduced synthetic result | One map and one fixed state-support shift; not a general OOD or control claim |
+| Degree-three EDMD has lower OOD horizon-20 RMSE than persistence on the regime-shift experiment | Not statistically established | Paired 95% interval includes zero |
