@@ -68,3 +68,12 @@ This experiment is separate from v0.1 and must not be pooled with its five-map t
 For each of seeds 0–29 and each map, it samples 120 training states uniformly from `[-1,1]`, adds Gaussian noise with standard deviation 0.01 to training targets only, and samples 300 in-domain test states from `[-1,1]` plus 300 OOD states from `[-1.5,-1] ∪ [1,1.5]`. Test targets are deterministic map values. It compares persistence, affine degree-one EDMD, and degree-three polynomial EDMD with ridge fixed at `1e-5`. The sole reported metric is one-step RMSE, summarized by mean and sample standard deviation across the 30 training seeds.
 
 The experiment is archived at [CI run 51772152686](https://github.com/Hafiz-IIT/koopman-control-lab/actions/runs/51772152686). Its result JSON and per-seed rows are in the `koopman-scalar-benchmark` artifact. The result is bounded to these synthetic maps and declared state ranges; it does not establish general OOD robustness, physical validity, control utility, or Koopman invariance. The 30-seed spread is not an estimate of external-validity uncertainty.
+
+
+## Supplementary regime-shift long-horizon protocol
+
+The third experiment is separate from both previous protocols. The canonical runner is `run_regime_shift_ood_rollout.py` in `koopman-control-lab`. It uses the piecewise scalar map
+`0.78*x + 0.06*sin(2*x) + 0.08 if x >= 0.25 else -0.08`.
+Across 30 fixed seeds, it samples 120 noisy training transitions from `[-1,1]`, 300 in-domain initial states from `[-1,1]`, and 300 OOD initial states from the disjoint support `[-1.5,-1] ∪ [1,1.5]`. The same training data and initial states are used for persistence, affine degree-one EDMD and degree-three EDMD. Ridge is `1e-5`; horizons are 1, 5, 10 and 20.
+
+The archived run is [CI run 52156850538](https://github.com/Hafiz-IIT/koopman-control-lab/actions/runs/52156850538). The JSON contains per-seed RMSE, failure counts and paired seed-level model differences. The OOD designation refers to initial-state support only, not an unseen dynamics map. Intervals are across seeds, not independent initial-state replicates. This experiment does not establish control utility or physical-system validity.
