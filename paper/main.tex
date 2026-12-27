@@ -12,7 +12,7 @@
 \maketitle
 
 \begin{abstract}
-Finite-dimensional approximations of the Koopman operator represent nonlinear dynamics through linear evolution in a chosen observable space. This manuscript reports two reproducible synthetic scalar prediction experiments. The primary pilot compares persistence, affine EDMD, and polynomial dictionaries of degrees two and three on five maps across ten fixed seeds, with in-distribution, out-of-range, and twenty-step rollout metrics. Degree-three lifting improves one-step prediction on selected smooth maps, but it worsens long-horizon error on a piecewise regime-shift map and has higher out-of-range error than the affine baseline on the tanh map. A separate 30-seed experiment on linear, quadratic, and cubic maps compares persistence, affine EDMD, and degree-three EDMD under a declared state-range shift with noisy training targets; degree three improves mean one-step RMSE on the quadratic and cubic maps, while affine EDMD is slightly better on the linear map. The two protocols are not pooled. These results illustrate dictionary dependence and prediction-error accumulation on declared synthetic maps, not general Koopman approximation or OOD guarantees. No invariant-subspace, control, physical-system, or safety claim is made.
+Finite-dimensional approximations of the Koopman operator represent nonlinear dynamics through linear evolution in a chosen observable space. This manuscript reports three reproducible synthetic scalar prediction studies. The primary pilot compares persistence, affine EDMD, and polynomial dictionaries of degrees two and three on five maps across ten fixed seeds, with in-domain, out-of-range, and twenty-step rollout metrics. A separate 30-seed one-step experiment on linear, quadratic, and cubic maps finds degree-three EDMD best on the quadratic and cubic maps, while affine EDMD is slightly better on the linear map. A third 30-seed study evaluates one piecewise regime-shift map with disjoint OOD initial-state support and horizons up to twenty steps. On that OOD split, affine EDMD has the lowest RMSE at horizons five, ten and twenty; at horizon twenty its RMSE is 0.358, versus 0.567 for degree-three EDMD and 0.638 for persistence. The paired degree-three-minus-affine RMSE difference is +0.208 (95\% Student-t interval [0.133, 0.284] across seeds). The three protocols are not pooled. These results illustrate dictionary dependence and prediction-error accumulation on declared synthetic maps, not general Koopman approximation or OOD guarantees. No invariant-subspace, control, physical-system, or safety claim is made.
 \end{abstract}
 
 \section{Introduction}
@@ -119,13 +119,44 @@ Cubic & OOD & $0.28201\pm0.00992$ & $0.80114\pm0.01215$ & $0.00828\pm0.00603$ \\
 
 In this supplementary map family, degree-three EDMD has lower mean RMSE than the affine and persistence baselines on the quadratic and cubic maps, while the affine model is slightly better than degree three on the linear map. OOD errors increase for all methods, though the polynomial model remains best on these particular maps. This is a bounded result for the declared maps and ranges, not evidence of universal OOD robustness. The experiment is one-step prediction only and does not evaluate rollout or control. The run and archived per-seed output are available from the companion repository's [CI run](https://github.com/Hafiz-IIT/koopman-control-lab/actions/runs/51772152686).
 
-\section{Limitations and next experiments}
-The study is limited to five deterministic scalar maps, ten seeds, a fixed ridge coefficient, and independent state-transition samples. It does not include observation noise, transition noise, parameter uncertainty, ridge/sample-size sensitivity, higher-dimensional systems, or chronological trajectory data. The multi-step model is iterated in lifted space without projection back onto the nonlinear lifting manifold. The solver uses normal equations and should be compared with a numerically stable QR/SVD implementation.
 
-Most importantly, this is a prediction study, not a control study. No controller, MPC objective, constraint handling, physical system, or robotic agent is evaluated. Future work should add regularization and data-coverage sweeps, noisy dynamics, higher-dimensional examples, and only then a separately specified closed-loop MPC experiment.
+\section{Long-horizon regime-shift experiment with disjoint initial support}
+A third experiment evaluates whether the one-step advantages observed in the supplementary state-range study persist under long-horizon iteration on a piecewise regime-shift map. The map is
+\[
+f(x)=0.78x+0.06\sin(2x)+
+\begin{cases}
+-0.08,&x<0.25,\\
++0.08,&x\geq0.25.
+\end{cases}
+\]
+For each of 30 fixed seeds, 120 training transitions are sampled uniformly from $[-1,1]$ and Gaussian noise with standard deviation $0.01$ is added to training targets. Each seed has 300 in-domain initial states sampled from $[-1,1]$ and 300 OOD initial states sampled from the disjoint support $[-1.5,-1]\cup[1,1.5]$. The same training data and evaluation initial states are used for persistence, affine degree-one EDMD, and degree-three EDMD. Ridge is fixed at $10^{-5}$. RMSE is reported at horizons 1, 5, 10 and 20. The term OOD refers only to initial-state support; the dynamics map is unchanged, and trajectories may subsequently enter the training interval.
+
+\begin{table}[ht]
+\centering
+\small
+\begin{tabular}{crrr}
+\toprule
+Horizon & Affine EDMD $d=1$ & Persistence & Polynomial EDMD $d=3$ \\
+\midrule
+1  & $0.1351\pm0.0083$ & $0.1673\pm0.0031$ & $0.1482\pm0.0252$ \\
+5  & $0.3272\pm0.0352$ & $0.4717\pm0.0077$ & $0.4849\pm0.0941$ \\
+10 & $0.3452\pm0.0582$ & $0.5873\pm0.0089$ & $0.5922\pm0.1436$ \\
+20 & $0.3584\pm0.0817$ & $0.6383\pm0.0096$ & $0.5665\pm0.1988$ \\
+\bottomrule
+\end{tabular}
+\caption{Disjoint-support OOD RMSE by horizon on the piecewise regime-shift map. Values are mean $\pm$ sample standard deviation across 30 seeds. All 300 initial states per seed were valid for each method; no numerical failures were recorded.}
+\label{tab:regime-ood}
+\end{table}
+
+At horizon twenty, the paired seed-level RMSE difference for polynomial EDMD minus affine EDMD is $+0.2082$ (95\% Student-$t$ interval $[0.1326,0.2838]$), favouring the affine model. The polynomial-minus-persistence difference is $-0.0718$ (95\% interval $[-0.1467,0.0031]$), which includes zero. Thus, the polynomial dictionary does not provide a reliable long-horizon advantage on this declared state-support shift; the affine baseline is best at horizons five through twenty. On the in-domain split, degree-three EDMD's horizon-twenty RMSE is $0.5938$, compared with $0.3586$ for persistence and $0.4082$ for affine EDMD. These results are consistent with compounding lifted-space prediction error and are not evidence about a new dynamics family or physical system. The archived output is available from the companion laboratory's [CI run](https://github.com/Hafiz-IIT/koopman-control-lab/actions/runs/52156850538).
+
+\section{Limitations and next experiments}
+The studies are limited to deterministic scalar maps, fixed ridge coefficients, and independent state-transition samples. The primary pilot uses ten seeds; the supplementary and regime-shift studies use 30 seeds. It does not include observation noise, transition noise, parameter uncertainty, ridge/sample-size sensitivity, higher-dimensional systems, or chronological trajectory data. The multi-step model is iterated in lifted space without projection back onto the nonlinear lifting manifold. The solver uses normal equations and should be compared with a numerically stable QR/SVD implementation.
+
+Most importantly, this is a prediction study, not a control study. No controller, MPC objective, constraint handling, physical system, or robotic agent is evaluated. Future work should add regularization and data-coverage sweeps, stochastic dynamics, held-out dynamics families, higher-dimensional examples, and only then a separately specified closed-loop MPC experiment.
 
 \section{Conclusion}
-In this controlled synthetic pilot, polynomial EDMD improves prediction when the dictionary matches the structure of the selected smooth dynamics, but higher degree does not uniformly improve OOD or long-horizon behaviour. The defensible result is a reproducible illustration of dictionary dependence and prediction-error accumulation on five scalar maps. Claims about Koopman invariance, control utility, or physical systems remain open.
+Across these controlled synthetic studies, polynomial EDMD improves prediction when the dictionary matches selected smooth dynamics, but higher degree does not uniformly improve OOD or long-horizon behaviour; the disjoint-support regime-shift study favours the affine model at horizons five through twenty. The defensible result is a reproducible illustration of dictionary dependence and prediction-error accumulation on five scalar maps. Claims about Koopman invariance, control utility, or physical systems remain open.
 
 \begin{thebibliography}{9}
 \bibitem{williams2015edmd} M. O. Williams, I. G. Kevrekidis, and C. W. Rowley. A Data-Driven Approximation of the Koopman Operator: Extending Dynamic Mode Decomposition. \textit{Journal of Nonlinear Science}, 25:1307--1346, 2015. DOI: \href{https://doi.org/10.1007/s00332-015-9258-5}{10.1007/s00332-015-9258-5}.
