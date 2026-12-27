@@ -56,3 +56,15 @@ These are follow-up experiments, not completed results.
 ## Scope and limitations
 
 This is a scalar synthetic prediction study. It does not establish an invariant Koopman subspace, control/MPC utility, high-dimensional agent performance, physical-system validity, or safety. Multi-step lifted predictions are iterated in lifted space without projecting back to the nonlinear image of the lifting map.
+
+## Supplementary 30-seed state-range protocol
+
+This experiment is separate from v0.1 and must not be pooled with its five-map tables. The canonical implementation is `run_synthetic_experiment.py` in the companion `koopman-control-lab` repository. It evaluates three deterministic scalar maps:
+
+- Linear: (f(x)=0.85x).
+- Quadratic: (f(x)=0.65x+0.25x^2).
+- Cubic: (f(x)=0.70x-0.20x^3).
+
+For each of seeds 0–29 and each map, it samples 120 training states uniformly from ([-1,1]), adds Gaussian noise with standard deviation 0.01 to training targets only, and samples 300 in-domain test states from ([-1,1]) plus 300 OOD states from ([-1.5,-1]cup[1,1.5]). Test targets are deterministic map values. It compares persistence, affine degree-one EDMD, and degree-three polynomial EDMD with ridge fixed at (10^{-5}). The sole reported metric is one-step RMSE, summarized by mean and sample standard deviation across the 30 training seeds.
+
+The experiment is archived at [CI run 51772152686](https://github.com/Hafiz-IIT/koopman-control-lab/actions/runs/51772152686). Its result JSON and per-seed rows are in the `koopman-scalar-benchmark` artifact. The result is bounded to these synthetic maps and declared state ranges; it does not establish general OOD robustness, physical validity, control utility, or Koopman invariance. The 30-seed spread is not an estimate of external-validity uncertainty.
