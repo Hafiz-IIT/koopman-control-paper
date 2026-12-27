@@ -2,11 +2,11 @@
 
 **Status: research manuscript in preparation; not submitted or published.**
 
-This repository contains the manuscript and protocol for a reproducible synthetic pilot evaluating finite-dimensional polynomial EDMD-style prediction on five scalar nonlinear maps.
+This repository contains the manuscript and protocols for two reproducible synthetic scalar prediction experiments: a five-map, ten-seed EDMD pilot with one-step/OOD/20-step rollout metrics, and a separate three-map, 30-seed state-range experiment with noisy training targets and one-step evaluation.
 
 ## Files
-- `paper/main.tex` — manuscript source and preliminary results
-- `paper/EXPERIMENT_PROTOCOL.md` — executed v0.1 systems, data splits, baselines, and metrics
+- `paper/main.tex` — manuscript source and results
+- `paper/EXPERIMENT_PROTOCOL.md` — executed v0.1 and supplementary protocols
 - `paper/claims.md` — claim ledger and evidence boundaries
 - `paper/reproducibility.md` — exact companion experiment commands
 - `results/manifest.json` — result status, code revision, and workflow provenance
@@ -18,6 +18,6 @@ Requires LaTeX with geometry, AMS math, booktabs, hyperref, and microtype packag
     make clean
 
 ## Evidence boundary
-The v0.1 pilot compares persistence, affine linear, and polynomial EDMD models on synthetic scalar maps. It does not establish an invariant Koopman subspace, physical-system validity, or control/MPC performance. The complete machine-readable outputs are generated and archived by the companion lab's [latest successful GitHub Actions run](https://github.com/Hafiz-IIT/koopman-control-lab/actions/runs/43946042060).
+Both completed studies use synthetic scalar maps. The supplementary experiment's 30 seeds quantify variation across the declared synthetic training procedure, not external-validity uncertainty. Neither experiment establishes an invariant Koopman subspace, physical-system validity, safety, or control/MPC performance.
 
-Companion code and results: https://github.com/Hafiz-IIT/koopman-control-lab
+Companion code and archived outputs: [koopman-control-lab](https://github.com/Hafiz-IIT/koopman-control-lab). The supplementary experiment artifact is attached to [CI run 51772152686](https://github.com/Hafiz-IIT/koopman-control-lab/actions/runs/51772152686); the v0.1 pilot artifact is attached to [CI run 43946042060](https://github.com/Hafiz-IIT/koopman-control-lab/actions/runs/43946042060).
