@@ -45,5 +45,43 @@
     "training_noise_sd": 0.01,
     "test_target_noise_sd": 0,
     "scope": "synthetic one-step state-range evaluation only"
+  },
+  "regime_shift_rollout_experiment": {
+    "id": "piecewise_regime_shift_disjoint_support_rollout_v1",
+    "status": "completed",
+    "canonical_code_repository": "https://github.com/Hafiz-IIT/koopman-control-lab",
+    "workflow_run": "https://github.com/Hafiz-IIT/koopman-control-lab/actions/runs/52156850538",
+    "artifact_name": "koopman-scalar-benchmark",
+    "seeds": 30,
+    "systems": [
+      "piecewise_regime_shift"
+    ],
+    "methods": [
+      "persistence",
+      "affine_edmd_degree_1",
+      "polynomial_edmd_degree_3"
+    ],
+    "train_count_per_seed": 120,
+    "eval_initials_per_split": 300,
+    "training_state_support": [
+      -1,
+      1
+    ],
+    "ood_initial_support": "[-1.5,-1] union [1,1.5]",
+    "training_noise_sd": 0.01,
+    "horizons": [
+      1,
+      5,
+      10,
+      20
+    ],
+    "ridge": 0.00001,
+    "scope": "synthetic scalar initial-state support shift and long-horizon prediction only",
+    "notes": [
+      "OOD refers to initial-state support only; the dynamics map is unchanged.",
+      "At OOD horizon 20, affine EDMD RMSE is 0.3584, degree-three EDMD 0.5665, persistence 0.6383.",
+      "Paired degree-three-minus-affine RMSE difference is +0.2082 with 95% Student-t interval [0.1326, 0.2838] across seeds.",
+      "No physical-system, invariant-subspace, control/MPC, or safety claim is made."
+    ]
   }
 }
